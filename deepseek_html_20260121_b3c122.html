@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commission Revenue Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="revenue"><i class="fas fa-money-bill-wave"></i>($)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                        <input type="number" id="revenue" placeholder="Enter revenue in USD" min="0" step="0.01" value="2000">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="exchangeRate"><i class="fas fa-exchange-alt"></i> USD to MAD </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-chart-line"></i>
+                        <input type="number" id="exchangeRate" placeholder="Enter exchange rate" min="0" step="0.001" value="9.21">
+                    </div>
+                </div>
+                
+                <button class="calculate-btn" id="calculateBtn">
+                    <i class="fas fa-calculator"></i> Calculate
+                </button>
+            </div>
+            
+            <div class="result-section">
+                <div class="result-card">
+                    <div class="result-value" id="commissionUSD">$60.00</div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="result-value" id="commissionMAD">552.60 MAD</div>
+                </div>     
+             
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const revenueInput = document.getElementById('revenue');
+        const exchangeRateInput = document.getElementById('exchangeRate');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const commissionUSD = document.getElementById('commissionUSD');
+        const commissionMAD = document.getElementById('commissionMAD');
+        const breakdownRevenue = document.getElementById('breakdownRevenue');
+        const breakdownCommissionUSD = document.getElementById('breakdownCommissionUSD');
+        const breakdownRate = document.getElementById('breakdownRate');
+        const breakdownCommissionMAD = document.getElementById('breakdownCommissionMAD');
+        
+        // Format currency function
+        function formatCurrency(amount, currency = 'USD') {
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: currency,
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            
+            if (currency === 'USD') {
+                return formatter.format(amount);
+            } else {
+                // For MAD, we don't have a currency code in Intl.NumberFormat, so format manually
+                return `${amount.toFixed(2)} MAD`;
+            }
+        }
+        
+        // Format number with commas
+        function formatNumber(num) {
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        
+        // Calculate commission function
+        function calculateCommission() {
+            // Get values from inputs
+            const revenue = parseFloat(revenueInput.value) || 0;
+            const exchangeRate = parseFloat(exchangeRateInput.value) || 9.21;
+            
+            // Calculate commission (3% of revenue)
+            const commissionUsdValue = revenue * 0.03;
+            
+            // Convert commission to MAD
+            const commissionMadValue = commissionUsdValue * exchangeRate;
+            
+            // Update the UI with calculated values
+            commissionUSD.textContent = formatCurrency(commissionUsdValue, 'USD');
+            commissionMAD.textContent = formatCurrency(commissionMadValue, 'MAD');
+            
+            // Update breakdown section
+            breakdownRevenue.textContent = formatCurrency(revenue, 'USD');
+            breakdownCommissionUSD.textContent = formatCurrency(commissionUsdValue, 'USD');
+            breakdownRate.textContent = exchangeRate.toFixed(3);
+            breakdownCommissionMAD.textContent = formatCurrency(commissionMadValue, 'MAD');
+            
+            // Update the subtitle text
+            document.querySelectorAll('.result-subtitle')[0].innerHTML = `
+                <span class="currency-flag usd-flag"></span>
+                3% of ${formatCurrency(revenue, 'USD')} revenue
+            `;
+            
+            document.querySelectorAll('.result-subtitle')[1].innerHTML = `
+                <span class="currency-flag mad-flag"></span>
+                At exchange rate: 1 USD = ${exchangeRate.toFixed(3)} MAD
+            `;
+        }
+        
+        // Add event listener to calculate button
+        calculateBtn.addEventListener('click', calculateCommission);
+        
+        // Add event listeners to inputs for real-time calculation
+        revenueInput.addEventListener('input', calculateCommission);
+        exchangeRateInput.addEventListener('input', calculateCommission);
+        
+        // Initialize calculator with default values
+        calculateCommission();
+        
+        // Add some visual feedback when inputs are changed
+        revenueInput.addEventListener('focus', function() {
+            this.style.borderColor = '#4a6491';
+        });
+        
+        revenueInput.addEventListener('blur', function() {
+            this.style.borderColor = '#e1e5eb';
+        });
+        
+        exchangeRateInput.addEventListener('focus', function() {
+            this.style.borderColor = '#4a6491';
+        });
+        
+        exchangeRateInput.addEventListener('blur', function() {
+            this.style.borderColor = '#e1e5eb';
+        });
+    </script>
+</body>
+</html>
